@@ -44,10 +44,14 @@
   Binaryen's own CMake builds it: at `-O3` with RTTI, gcc 14 leaves the
   `NonconstantException` that `Precompute` raises and catches with no handler,
   and the process aborts.
-- **Building now requires `patch`.** `components/wasm-opt-sys/patches/` holds
-  changes to Binaryen that are not upstream, and the build script applies them
-  to copies of the sources under `OUT_DIR`. The submodule stays pointed at
-  upstream and is never written to.
+- The `binaryen` submodule is `malbarbo/binaryen`, branch `v132-patches`:
+  version 132 and the changes below that are not upstream, a commit each.
+- Optimizing takes less memory. What a function's default passes drop is
+  freed when they end rather than with the module, a `Type` is 32 bits on a
+  64-bit host, the IR's nodes are smaller, and StackIR is made one function at
+  a time as the module is written. The written module is the same.
+- `stack-check` gives the call to its handler the handler's type, and takes a
+  handler imported from any module.
 - Ctor evaluation no longer gives up on a module whose memory cannot be
   flattened. Binaryen refuses to flatten a module with a passive data segment,
   or one where an expression names a segment -- `array.new_data`, which is how
@@ -114,16 +118,12 @@
 - Fixed a ctor evaluated in part whose locals held an object: the global it was
   written to was dropped as soon as it was made, and the module could not be
   written.
-- A patch added to `components/wasm-opt-sys/patches/` now rebuilds Binaryen;
-  only a change to one already there did.
 - `merge-blocks` merges every child block of a block in one pass over it,
   rather than one child per pass with the whole list copied into the arena
   each time. A function of thousands of statements whose operands Binaryen
   reads as blocks -- a stack value consumed after a local set -- took
   gigabytes: 29 GB on one module, which `wasm-ctor-eval` runs the pass over
-  after evaluating; now 6.4 GB, and the same module out. A patch may now
-  change any Binaryen source, a pass included: the patched copy is the one
-  compiled.
+  after evaluating; now 6.4 GB, and the same module out.
 - The arrays of numbers `wasm-ctor-eval` fills from the start function now
   share one passive data segment, each `array.init_data` reading at its own
   offset, with one `data.drop` at the end. Each fill had a segment of its own,

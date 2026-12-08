@@ -1,3 +1,4 @@
 [submodule "binaryen"]
 	path = binaryen
-	url = https://github.com/WebAssembly/binaryen.git
+	url = https://github.com/malbarbo/binaryen.git
+	branch = v132-patches
