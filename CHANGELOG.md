@@ -50,6 +50,13 @@
   freed when they end rather than with the module, a `Type` is 32 bits on a
   64-bit host, the IR's nodes are smaller, and StackIR is made one function at
   a time as the module is written. The written module is the same.
+- A module whose code annotations are all functions' own, at offset 0, is
+  read and written without a location for each expression. Any code
+  annotation section made the reader note every expression's location and
+  the writer track it, and kept the freeing above from applying: reading and
+  writing again a module of 493 018 functions with 84 235 bytes of function
+  hints took 104.7 s and 12.3 GB, against 31.4 s and 6.1 GB without them. The
+  written module is the same.
 - `stack-check` gives the call to its handler the handler's type, and takes a
   handler imported from any module.
 - Ctor evaluation no longer gives up on a module whose memory cannot be
